@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iris Green × 小龙虾智能体</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float { animation: float 4s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useRef, useEffect } = React;
+
+        // 替换原生 import 的 Icon 解决方案
+        const Icon = ({ name, size = 24, className = "" }) => {
+            const iconRef = useRef(null);
+            useEffect(() => {
+                if (iconRef.current && window.lucide) {
+                    window.lucide.createIcons({
+                        icons: { [name]: window.lucide.icons[name] },
+                        nameAttr: 'data-lucide',
+                        attrs: { class: className, width: size, height: size }
+                    });
+                }
+            }, [name, size, className]);
+            return <i ref={iconRef} data-lucide={name}></i>;
+        };
+
+        function CheckIcon() {
+          return (
+            <svg className="w-5 h-5 text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+            </svg>
+          );
+        }
+
+        function ValueCard({ icon, title, desc, color }) {
+          const colorMap = {
+            rose: 'bg-rose-50 border-rose-100',
+            blue: 'bg-blue-50 border-blue-100',
+            emerald: 'bg-emerald-50 border-emerald-100',
+            amber: 'bg-amber-50 border-amber-100',
+          };
+
+          return (
+            <div className={`p-8 rounded-3xl border ${colorMap[color]} transition-transform hover:-translate-y-1 hover:shadow-lg duration-300`}>
+              <div className="w-14 h-14 bg-white rounded-2xl shadow-sm flex items-center justify-center mb-6">
+                {icon}
+              </div>
+              <h3 className="text-xl font-bold text-slate-800 mb-3">{title}</h3>
+              <p className="text-slate-600 leading-relaxed">{desc}</p>
+            </div>
+          );
+        }
+
+        function App() {
+            // 默认加载同目录下的 demo.mp4
+            const [videoSrc, setVideoSrc] = useState('./demo.mp4');
+            const fileInputRef = useRef(null);
+
+            const handleVideoUpload = (e) => {
+                const file = e.target.files[0];
+                if (file && file.type.startsWith('video/')) {
+                    const url = URL.createObjectURL(file);
+                    setVideoSrc(url);
+                }
+            };
+
+            const handleVideoError = () => {
+                if (videoSrc === './demo.mp4') {
+                    setVideoSrc(null);
+                }
+            };
+
+            return (
+                <div className="min-h-screen bg-slate-50 font-sans text-slate-800 pb-20">
+                  
+                  {/* 1. Hero Section */}
+                  <header className="relative bg-slate-900 text-white overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-900/40 to-blue-900/40 z-0"></div>
+                    <div className="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                    
+                    <div className="relative z-10 max-w-5xl mx-auto px-6 py-20 text-center">
+                      <div className="inline-flex items-center space-x-2 bg-white/10 rounded-full px-4 py-1.5 mb-6 text-emerald-300 border border-emerald-500/30">
+                        <Icon name="Sparkles" size={16} />
+                        <span className="text-sm font-medium tracking-wider">全新一代家庭 AI+AR 交互中枢</span>
+                      </div>
+                      <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight mb-6">
+                        <span className="text-emerald-400">Iris Green</span> 
+                        <span className="mx-4 text-slate-400">×</span> 
+                        <span className="text-blue-400">小龙虾智能体</span>
+                      </h1>
+                      <p className="text-xl md:text-2xl text-slate-300 max-w-3xl mx-auto font-light leading-relaxed">
+                        基于 Open Claw 架构，让数字指令化作物理空间的温情光影。彻底告别屏幕束缚，将远方的关怀精准着陆于现实。
+                      </p>
+                    </div>
+                  </header>
+
+                  {/* 2. Video Showcase Section */}
+                  <section className="max-w-5xl mx-auto px-6 -mt-12 relative z-20">
+                    <div className="bg-white rounded-3xl shadow-2xl p-2 md:p-4 border border-slate-100">
+                      <div className="bg-slate-100 rounded-2xl aspect-video relative flex flex-col items-center justify-center overflow-hidden group">
+                        {videoSrc ? (
+                          <video 
+                            src={videoSrc} 
+                            className="w-full h-full object-cover bg-black"
+                            controls 
+                            playsInline
+                            onError={handleVideoError}
+                          />
+                        ) : (
+                          <div className="text-center p-8">
+                            <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4 text-emerald-600 shadow-inner">
+                              <Icon name="PlayCircle" size={40} />
+                            </div>
+                            <h3 className="text-xl font-bold text-slate-700 mb-2">未检测到默认视频 (demo.mp4)</h3>
+                            <p className="text-slate-500 mb-6 max-w-sm mx-auto">
+                              请将视频重命名为 demo.mp4 并放在同文件夹下，或者直接点击下方按钮手动选择本地视频进行预览。
+                            </p>
+                            <button 
+                              onClick={() => fileInputRef.current.click()}
+                              className="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-full font-medium transition-all flex items-center justify-center space-x-2 mx-auto cursor-pointer"
+                            >
+                              <Icon name="Upload" size={20} />
+                              <span>选择视频文件</span>
+                            </button>
+                            <input 
+                              type="file" 
+                              accept="video/*" 
+                              ref={fileInputRef} 
+                              onChange={handleVideoUpload} 
+                              className="hidden" 
+                            />
+                          </div>
+                        )}
+                        {videoSrc && (
+                          <button 
+                            onClick={() => fileInputRef.current.click()}
+                            className="absolute top-4 right-4 bg-black/50 hover:bg-black/70 text-white px-4 py-2 rounded-lg backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center space-x-2 text-sm cursor-pointer z-10"
+                          >
+                            <Icon name="Upload" size={16} />
+                            <span>更换视频</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* 3. Core Growth Engine: WeChat Integration */}
+                  <section className="max-w-5xl mx-auto px-6 py-20">
+                    <div className="bg-gradient-to-br from-green-500 to-emerald-700 rounded-3xl shadow-xl overflow-hidden text-white relative">
+                      <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full -translate-y-1/2 translate-x-1/3"></div>
+                      <div className="absolute bottom-0 left-0 w-80 h-80 bg-black opacity-10 rounded-full translate-y-1/3 -translate-x-1/4"></div>
+                      
+                      <div className="relative z-10 p-10 md:p-14 flex flex-col md:flex-row items-center gap-10">
+                        <div className="flex-1">
+                          <div className="inline-flex items-center space-x-2 bg-white/20 rounded-lg px-3 py-1 mb-6 text-white font-medium">
+                            <Icon name="MessageCircle" size={18} className="text-green-100" />
+                            <span>流量爆发引擎</span>
+                          </div>
+                          <h2 className="text-3xl md:text-4xl font-bold mb-4 leading-tight">
+                            国民级入口接入：<br/>借力微信生态大动脉
+                          </h2>
+                          <p className="text-green-50 text-lg opacity-90 mb-6">
+                            无需让长辈安装复杂的独立 App，也无需改变年轻人的通讯习惯。通过集成微信小程序与公众号，实现<strong>“微信一键发送，墙面即刻亮起”</strong>。利用 14 亿用户的社交习惯，实现极低成本的用户教育与裂变起量。
+                          </p>
+                          <ul className="space-y-3 font-medium text-green-100">
+                            <li className="flex items-center space-x-2"><CheckIcon /> <span>自然语言交互：像聊天一样发指令</span></li>
+                            <li className="flex items-center space-x-2"><CheckIcon /> <span>零认知门槛：彻底消除适老化的“数字鸿沟”</span></li>
+                          </ul>
+                        </div>
+                        <div className="w-full md:w-1/3 flex justify-center">
+                          <div className="relative w-48 h-96 bg-slate-900 rounded-[2.5rem] border-8 border-slate-800 shadow-2xl overflow-hidden flex flex-col animate-float">
+                            <div className="bg-slate-100 flex-1 p-4 flex flex-col justify-end">
+                              <div className="bg-green-500 text-white rounded-tl-xl rounded-tr-xl rounded-bl-xl p-3 mb-2 ml-8 text-sm shadow-sm relative">
+                                老妈，记得5点吃降压药！💊
+                                <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 transform rotate-45"></div>
+                              </div>
+                              <div className="w-full h-10 bg-slate-200 rounded-full mt-2 flex items-center px-4 text-slate-400 text-xs">发送消息...</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* 4. Technical Architecture */}
+                  <section className="bg-slate-900 text-white py-20 relative overflow-hidden">
+                    <div className="max-w-5xl mx-auto px-6 relative z-10">
+                      <div className="text-center mb-16">
+                        <h2 className="text-3xl font-bold mb-4">底层硬核技术架构</h2>
+                        <p className="text-slate-400">软硬结合，将自然语言转化为物理空间的 LBS 激光投射</p>
+                      </div>
+
+                      <div className="grid md:grid-cols-3 gap-8 text-center">
+                        <div className="bg-slate-800/50 p-8 rounded-2xl border border-slate-700/50 relative">
+                          <div className="w-16 h-16 bg-blue-500/20 text-blue-400 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                            <Icon name="MonitorSmartphone" size={32} />
+                          </div>
+                          <h3 className="text-xl font-bold mb-2">小龙虾智能体</h3>
+                          <p className="text-slate-400 text-sm">部署于云端或手机端，通过大模型进行自然语言理解（NLU），精准提取意图、对象与时间。</p>
+                        </div>
+                        
+                        <div className="bg-slate-800/50 p-8 rounded-2xl border border-slate-700/50 relative">
+                          <div className="w-16 h-16 bg-purple-500/20 text-purple-400 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                            <Icon name="Share2" size={32} />
+                          </div>
+                          <h3 className="text-xl font-bold mb-2">Open Claw 路由</h3>
+                          <p className="text-slate-400 text-sm">安全跨网穿透网络 Agent，将提取的语义与家庭空间拓扑匹配，生成空间位置坐标参数。</p>
+                        </div>
+
+                        <div className="bg-slate-800/50 p-8 rounded-2xl border border-emerald-500/30 relative shadow-[0_0_30px_-5px_rgba(16,185,129,0.3)]">
+                          <div className="w-16 h-16 bg-emerald-500/20 text-emerald-400 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                            <Icon name="Cpu" size={32} />
+                          </div>
+                          <h3 className="text-xl font-bold mb-2 text-emerald-300">Iris Green 终端</h3>
+                          <p className="text-slate-400 text-sm">接收带有空间参数的指令，利用 MEMS 微镜进行全焦、无背底的 AR 激光扫描投射。</p>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* 5. The 4 Core Value Propositions */}
+                  <section className="max-w-5xl mx-auto px-6 py-20">
+                    <div className="text-center mb-16">
+                      <h2 className="text-3xl font-bold text-slate-800 mb-4">四大核心应用价值</h2>
+                      <p className="text-slate-500">从解决单点痛点，到构建完整的物联网医疗保健生态</p>
+                    </div>
+
+                    <div className="grid md:grid-cols-2 gap-8">
+                      <ValueCard 
+                        icon={<Icon name="Heart" className="text-rose-500" size={28} />}
+                        title="极致适老：零操作的温情连接"
+                        color="rose"
+                        desc="彻底消除长辈的数字鸿沟。无需学习新系统，无需触摸屏幕。专用的、无广告的高信噪比家庭通道，让关怀不再是冷冰冰的手机通知，而是带有 AR 图标的温情光影。"
+                      />
+                      <ValueCard 
+                        icon={<Icon name="Map" className="text-blue-500" size={28} />}
+                        title="环境智能：空间语义映射"
+                        color="blue"
+                        desc="打破“人机脱节”的局限。AI 不仅传输信息，更理解家庭物理拓扑。把买菜留言投在冰箱门，把吃药提醒投在药盒旁的墙面。信息在最相关的物理坐标即时展现。"
+                      />
+                      <ValueCard 
+                        icon={<Icon name="ShieldCheck" className="text-emerald-500" size={28} />}
+                        title="主动看护：闭环健康守护链"
+                        color="emerald"
+                        desc="结合 IoT 传感器网络，系统具备预测与情景响应能力。感知长辈未按时吃药，可自动升级提醒分级（从投影到语音，直至紧急呼叫），形成无断点的居家医疗看护网络。"
+                      />
+                      <ValueCard 
+                        icon={<Icon name="Share2" className="text-amber-500" size={28} />}
+                        title="多点协同：全员无缝信息网"
+                        color="amber"
+                        desc="集中化管理，分布式接收。不论是父亲在超市的采购询问，还是儿子在学校的晚归留言，云端 AI 智能合并通知，避免信息过载，增强家庭成员间的羁绊与协同。"
+                      />
+                    </div>
+                  </section>
+
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
